@@ -2,7 +2,7 @@
 
 El modelo de datos y las consultas SQL que hay detrás de la [demo pública en Grafana](https://narrowgladiolus364.grafana.net/public-dashboards/a340de4b791641b281b719a4c64baa8b): tres líneas de envasado en blíster, cinco máquinas por línea y un solo panel para ver dónde se pierde el tiempo.
 
-![SCADA de la demo: disponibilidad de cada máquina y OEE de cada línea](img/scada-demo.png)
+![SCADA de la demo: disponibilidad de cada máquina y OEE de cada línea](scada-demo.png)
 
 > **Datos ficticios.** La planta, las máquinas y los datos son sintéticos y están creados para esta demo. No tienen relación con ninguna planta real.
 
