@@ -1,5 +1,7 @@
 # SQL del OEE de una planta de envasado
 
+> **In short:** data model and SQL behind a [live Grafana demo](https://narrowgladiolus364.grafana.net/public-dashboards/a340de4b791641b281b719a4c64baa8b). Five types of packaging machine, each logging in its own format, unified in one PostgreSQL model to calculate OEE and see where time is lost. Includes one week of sample data, so you can run it yourself. All data is fictional.
+
 El modelo de datos y las consultas SQL que hay detrás de la [demo pública en Grafana](https://narrowgladiolus364.grafana.net/public-dashboards/a340de4b791641b281b719a4c64baa8b): tres líneas de envasado en blíster, cinco máquinas por línea y un solo panel para ver dónde se pierde el tiempo.
 
 ![SCADA de la demo: disponibilidad de cada máquina y OEE de cada línea](scada-demo.png)
@@ -57,8 +59,39 @@ Dos decisiones que cambian el resultado:
 | [`sql/03_unificacion.sql`](sql/03_unificacion.sql) | Paso de alarmas a paradas y normalización de la serialización |
 | [`sql/04_vistas_oee.sql`](sql/04_vistas_oee.sql) | Vistas de OEE por orden y por día |
 | [`sql/05_consultas_grafana.sql`](sql/05_consultas_grafana.sql) | Las consultas reales de cada panel de la demo |
+| [`sql/06_datos_ejemplo.sql`](sql/06_datos_ejemplo.sql) | Una semana de datos ficticios: 32 lotes y 1.533 paradas |
 
 La consulta de unificación de alarmas está comprobada contra la tabla de paradas: reproduce los 18.521 registros.
+
+## Pruébalo
+
+Necesitas PostgreSQL y `psql`. En una base de datos vacía:
+
+```bash
+createdb demo_oee
+psql -d demo_oee -f sql/01_modelo_origen.sql
+psql -d demo_oee -f sql/02_modelo_planta.sql
+psql -d demo_oee -f sql/04_vistas_oee.sql
+psql -d demo_oee -f sql/06_datos_ejemplo.sql
+```
+
+Y el OEE de cada línea en esa semana (del 9 al 15 de noviembre):
+
+```sql
+select linea,
+       round(100 * sum(uds_buenas / estuches_min_nominal) / sum(min_planificados), 1) as oee
+from planta.v_oee_orden
+group by 1
+order by 1;
+```
+
+| linea | oee |
+|---|---|
+| Línea 1 | 68.9 |
+| Línea 2 | 52.7 |
+| Línea 3 | 59.6 |
+
+Las consultas de `05_consultas_grafana.sql` usan macros de Grafana (`$__timeFilter`). Para lanzarlas desde `psql`, cambia la macro por un filtro de fechas normal.
 
 ## Tres historias escondidas en los datos
 
